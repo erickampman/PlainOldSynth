@@ -1,0 +1,18 @@
+{
+  "name": "Slow Sweep",
+  "params": {
+    "shape": 1, "pulseWidth": 0.2, "peak": 0.5, "pitch": 0, "detune": 12, "selfMod": 0.0,
+    "cutoff": 0.0, "resonance": 5.0, "keyTrack": 0.5,
+    "fAttack": 2.0, "fDecay": 4.0, "fSustain": 0.5, "fRelease": 3.0,
+    "aAttack": 0.8, "aDecay": 3.0, "aSustain": 0.85, "aRelease": 3.5,
+    "lfo1Rate": -1.0, "lfo1Wave": 1, "lfo2Rate": -4.0, "lfo2Wave": 1,
+    "voiceMode": 2, "monoLegato": 0, "glide": 0.0, "masterLevel": 0.55, "spread": 0.8, "velocityAmp": 0,
+
+    "mod1InA": 2, "mod1InB": 1, "mod1LevelA": 0.15, "mod1LevelB": 0.3, "mod1Mode": 0, "mod1Dest": 4,
+    "mod2InA": 1, "mod2InB": 0, "mod2LevelA": 0.35, "mod2LevelB": 0.0, "mod2Mode": 0, "mod2Dest": 2,
+    "mod3InA": 0, "mod3InB": 0, "mod3LevelA": 0.0, "mod3LevelB": 0.0, "mod3Mode": 0, "mod3Dest": 0,
+
+    "fxMode": 3, "fxTime": 0.7, "fxFeedback": 0.5, "fxTone": 0.4,
+    "fxRate": 0.5, "fxDepth": 0.3, "fxSpread": 0.8, "fxMix": 0.3
+  }
+}

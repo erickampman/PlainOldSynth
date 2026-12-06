@@ -1,0 +1,18 @@
+{
+  "name": "Echo Pluck",
+  "params": {
+    "shape": 0, "pulseWidth": 0.0, "peak": 0.99, "pitch": 0, "detune": 6, "selfMod": 0.0,
+    "cutoff": 0.5, "resonance": 4.0, "keyTrack": 0.8,
+    "fAttack": 0.001, "fDecay": 0.2, "fSustain": 0.0, "fRelease": 0.2,
+    "aAttack": 0.001, "aDecay": 0.45, "aSustain": 0.0, "aRelease": 0.35,
+    "lfo1Rate": 0.0, "lfo1Wave": 0, "lfo2Rate": 0.0, "lfo2Wave": 1,
+    "voiceMode": 1, "monoLegato": 0, "glide": 0.0, "masterLevel": 0.65, "spread": 0.6, "velocityAmp": 2,
+
+    "mod1InA": 2, "mod1InB": 6, "mod1LevelA": 0.5, "mod1LevelB": 0.2, "mod1Mode": 0, "mod1Dest": 4,
+    "mod2InA": 0, "mod2InB": 0, "mod2LevelA": 0.0, "mod2LevelB": 0.0, "mod2Mode": 0, "mod2Dest": 0,
+    "mod3InA": 0, "mod3InB": 0, "mod3LevelA": 0.0, "mod3LevelB": 0.0, "mod3Mode": 0, "mod3Dest": 0,
+
+    "fxMode": 4, "fxTime": 0.4615, "fxFeedback": 0.45, "fxTone": 0.6,
+    "fxRate": 0.5, "fxDepth": 0.0, "fxSpread": 1.0, "fxMix": 0.35
+  }
+}

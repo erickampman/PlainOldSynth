@@ -1,0 +1,18 @@
+{
+  "name": "Acid Bass",
+  "params": {
+    "shape": 0, "pulseWidth": 0.0, "peak": 0.99, "pitch": -12, "detune": 2, "selfMod": 0.0,
+    "cutoff": 1.37, "resonance": 14.0, "keyTrack": 0.5,
+    "fAttack": 0.001, "fDecay": 0.18, "fSustain": 0.0, "fRelease": 0.12,
+    "aAttack": 0.001, "aDecay": 0.6, "aSustain": 0.75, "aRelease": 0.08,
+    "lfo1Rate": 0.0, "lfo1Wave": 0, "lfo2Rate": 0.0, "lfo2Wave": 1,
+    "voiceMode": 0, "monoLegato": 0, "glide": 0.07, "masterLevel": 0.6, "spread": 0.1, "velocityAmp": 1,
+
+    "mod1InA": 2, "mod1InB": 6, "mod1LevelA": 0.7, "mod1LevelB": 1.0, "mod1Mode": 1, "mod1Dest": 4,
+    "mod2InA": 0, "mod2InB": 0, "mod2LevelA": 0.0, "mod2LevelB": 0.0, "mod2Mode": 0, "mod2Dest": 0,
+    "mod3InA": 0, "mod3InB": 0, "mod3LevelA": 0.0, "mod3LevelB": 0.0, "mod3Mode": 0, "mod3Dest": 0,
+
+    "fxMode": 4, "fxTime": 0.4615, "fxFeedback": 0.35, "fxTone": 0.45,
+    "fxRate": 0.5, "fxDepth": 0.5, "fxSpread": 1.0, "fxMix": 0.2
+  }
+}

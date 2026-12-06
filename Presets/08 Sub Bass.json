@@ -1,0 +1,18 @@
+{
+  "name": "Sub Bass",
+  "params": {
+    "shape": 0, "pulseWidth": 0.0, "peak": 0.5, "pitch": -12, "detune": 0, "selfMod": 0.0,
+    "cutoff": 2.5, "resonance": 1.0, "keyTrack": 1.0,
+    "fAttack": 0.001, "fDecay": 0.3, "fSustain": 0.0, "fRelease": 0.2,
+    "aAttack": 0.003, "aDecay": 1.0, "aSustain": 1.0, "aRelease": 0.12,
+    "lfo1Rate": 0.0, "lfo1Wave": 0, "lfo2Rate": 0.0, "lfo2Wave": 1,
+    "voiceMode": 0, "monoLegato": 1, "glide": 0.03, "masterLevel": 0.8, "spread": 0.0, "velocityAmp": 1,
+
+    "mod1InA": 2, "mod1InB": 0, "mod1LevelA": 0.15, "mod1LevelB": 0.0, "mod1Mode": 0, "mod1Dest": 4,
+    "mod2InA": 0, "mod2InB": 0, "mod2LevelA": 0.0, "mod2LevelB": 0.0, "mod2Mode": 0, "mod2Dest": 0,
+    "mod3InA": 0, "mod3InB": 0, "mod3LevelA": 0.0, "mod3LevelB": 0.0, "mod3Mode": 0, "mod3Dest": 0,
+
+    "fxMode": 0, "fxTime": 0.5, "fxFeedback": 0.0, "fxTone": 1.0,
+    "fxRate": 0.5, "fxDepth": 0.5, "fxSpread": 1.0, "fxMix": 0.5
+  }
+}

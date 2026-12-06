@@ -1,0 +1,18 @@
+{
+  "name": "Warm Pad",
+  "params": {
+    "shape": 0, "pulseWidth": 0.0, "peak": 0.8, "pitch": 0, "detune": 18, "selfMod": 0.0,
+    "cutoff": 0.6, "resonance": 1.4, "keyTrack": 0.4,
+    "fAttack": 1.5, "fDecay": 3.0, "fSustain": 0.6, "fRelease": 2.5,
+    "aAttack": 1.4, "aDecay": 3.0, "aSustain": 0.9, "aRelease": 3.0,
+    "lfo1Rate": 0.0, "lfo1Wave": 0, "lfo2Rate": -2.2, "lfo2Wave": 1,
+    "voiceMode": 2, "monoLegato": 0, "glide": 0.0, "masterLevel": 0.6, "spread": 0.9, "velocityAmp": 0,
+
+    "mod1InA": 2, "mod1InB": 0, "mod1LevelA": 0.2, "mod1LevelB": 0.0, "mod1Mode": 0, "mod1Dest": 4,
+    "mod2InA": 0, "mod2InB": 1, "mod2LevelA": 0.0, "mod2LevelB": 0.25, "mod2Mode": 0, "mod2Dest": 3,
+    "mod3InA": 0, "mod3InB": 0, "mod3LevelA": 0.0, "mod3LevelB": 0.0, "mod3Mode": 0, "mod3Dest": 0,
+
+    "fxMode": 2, "fxTime": 0.55, "fxFeedback": 0.0, "fxTone": 1.0,
+    "fxRate": 0.35, "fxDepth": 0.6, "fxSpread": 1.0, "fxMix": 0.4
+  }
+}

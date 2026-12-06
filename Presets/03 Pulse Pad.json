@@ -1,14 +1,18 @@
 {
   "name": "Pulse Pad",
   "params": {
-    "shape": 1, "pulseWidth": 0.35, "peak": 0.5, "pitch": 0, "detune": 14,
+    "shape": 1, "pulseWidth": 0.35, "peak": 0.5, "pitch": 0, "detune": 14, "selfMod": 0.0,
     "cutoff": 1.2, "resonance": 2.0, "keyTrack": 0.3,
     "fAttack": 0.8, "fDecay": 2.0, "fSustain": 0.5, "fRelease": 2.0,
     "aAttack": 1.2, "aDecay": 3.0, "aSustain": 0.8, "aRelease": 2.5,
-    "lfo2Rate": -1.5, "lfo2Wave": 0,
-    "voiceMode": 1, "masterLevel": 0.65, "spread": 0.8,
+    "lfo2Rate": -1.5, "lfo2Wave": 0, "lfo1Rate": 0.0, "lfo1Wave": 0,
+    "voiceMode": 1, "masterLevel": 0.65, "spread": 0.8, "monoLegato": 0, "glide": 0.0, "velocityAmp": 0,
 
     "mod1InA": 2, "mod1InB": 0, "mod1LevelA": 0.1875, "mod1LevelB": 0.0, "mod1Mode": 0, "mod1Dest": 4,
-    "mod2InA": 0, "mod2InB": 1, "mod2LevelA": 0.0, "mod2LevelB": 0.404, "mod2Mode": 0, "mod2Dest": 2
+    "mod2InA": 0, "mod2InB": 1, "mod2LevelA": 0.0, "mod2LevelB": 0.404, "mod2Mode": 0, "mod2Dest": 2,
+    "mod3InA": 0, "mod3InB": 0, "mod3LevelA": 0.0, "mod3LevelB": 0.0, "mod3Mode": 0, "mod3Dest": 0,
+
+    "fxMode": 0, "fxTime": 0.5, "fxFeedback": 0.0, "fxTone": 1.0,
+    "fxRate": 0.5, "fxDepth": 0.5, "fxSpread": 1.0, "fxMix": 0.5
   }
 }

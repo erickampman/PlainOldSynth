@@ -5,6 +5,18 @@ All notable changes to PlainOldSynth. Versions follow the git tags; the format i
 
 ## [Unreleased]
 
+### Added
+
+- Twelve factory presets, for 18 in all: Acid Bass, Sub Bass, Pulse Bass, Wheel Wobble, Brass, Warm
+  Pad, Slow Sweep, FM Bell, Soft Keys, Flange Lead, Pressure Pad and Echo Pluck. Among them are the
+  first to use the effect, the third modulation section, velocity, the mod wheel, Pressure and
+  Timbre.
+
+### Changed
+
+- Every factory preset now sets every sound parameter. The six older ones get the defaults for the
+  keys they didn't name, so they sound the same.
+
 ## [0.9.1] - 2026-11-26
 
 ### Added

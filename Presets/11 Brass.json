@@ -1,0 +1,18 @@
+{
+  "name": "Brass",
+  "params": {
+    "shape": 0, "pulseWidth": 0.0, "peak": 0.99, "pitch": 0, "detune": 8, "selfMod": 0.0,
+    "cutoff": -0.2, "resonance": 1.5, "keyTrack": 0.8,
+    "fAttack": 0.07, "fDecay": 0.6, "fSustain": 0.5, "fRelease": 0.3,
+    "aAttack": 0.03, "aDecay": 1.0, "aSustain": 0.9, "aRelease": 0.25,
+    "lfo1Rate": 2.4, "lfo1Wave": 0, "lfo2Rate": 0.0, "lfo2Wave": 1,
+    "voiceMode": 1, "monoLegato": 0, "glide": 0.0, "masterLevel": 0.6, "spread": 0.5, "velocityAmp": 1,
+
+    "mod1InA": 2, "mod1InB": 6, "mod1LevelA": 0.4, "mod1LevelB": 0.15, "mod1Mode": 0, "mod1Dest": 4,
+    "mod2InA": 1, "mod2InB": 3, "mod2LevelA": 0.02, "mod2LevelB": 1.0, "mod2Mode": 1, "mod2Dest": 1,
+    "mod3InA": 0, "mod3InB": 0, "mod3LevelA": 0.0, "mod3LevelB": 0.0, "mod3Mode": 0, "mod3Dest": 0,
+
+    "fxMode": 2, "fxTime": 0.4, "fxFeedback": 0.0, "fxTone": 1.0,
+    "fxRate": 0.6, "fxDepth": 0.4, "fxSpread": 1.0, "fxMix": 0.25
+  }
+}

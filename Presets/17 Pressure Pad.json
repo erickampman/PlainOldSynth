@@ -1,0 +1,18 @@
+{
+  "name": "Pressure Pad",
+  "params": {
+    "shape": 0, "pulseWidth": 0.0, "peak": 0.5, "pitch": 0, "detune": 10, "selfMod": 0.0,
+    "cutoff": 0.8, "resonance": 2.0, "keyTrack": 0.5,
+    "fAttack": 0.6, "fDecay": 2.0, "fSustain": 0.5, "fRelease": 1.5,
+    "aAttack": 0.5, "aDecay": 2.0, "aSustain": 0.9, "aRelease": 1.8,
+    "lfo1Rate": 2.2, "lfo1Wave": 0, "lfo2Rate": 0.0, "lfo2Wave": 1,
+    "voiceMode": 1, "monoLegato": 0, "glide": 0.0, "masterLevel": 0.6, "spread": 0.8, "velocityAmp": 1,
+
+    "mod1InA": 2, "mod1InB": 5, "mod1LevelA": 0.1, "mod1LevelB": 0.4, "mod1Mode": 0, "mod1Dest": 4,
+    "mod2InA": 0, "mod2InB": 4, "mod2LevelA": 0.0, "mod2LevelB": 0.45, "mod2Mode": 0, "mod2Dest": 3,
+    "mod3InA": 1, "mod3InB": 3, "mod3LevelA": 0.02, "mod3LevelB": 1.0, "mod3Mode": 1, "mod3Dest": 1,
+
+    "fxMode": 2, "fxTime": 0.6, "fxFeedback": 0.0, "fxTone": 1.0,
+    "fxRate": 0.3, "fxDepth": 0.5, "fxSpread": 1.0, "fxMix": 0.35
+  }
+}
