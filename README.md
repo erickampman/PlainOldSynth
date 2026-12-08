@@ -10,7 +10,7 @@ delay. The plain old synth, with MIDI 2.0 underneath.
 |---|---|
 | Formats | CLAP. VST® 3 and AUv2 (macOS) build from source; ready-built in 0.9.1 |
 | Platforms | Linux x86-64, macOS 26 or later on Apple Silicon. No Windows |
-| Version | 0.9.1 (preview) |
+| Version | 0.9.2 (preview) |
 | License | MIT |
 
 **Downloads:** ready-built plugins are in the

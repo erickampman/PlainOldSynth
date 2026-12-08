@@ -5,6 +5,8 @@ All notable changes to PlainOldSynth. Versions follow the git tags; the format i
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-08
+
 ### Added
 
 - Twelve factory presets, for 18 in all: Acid Bass, Sub Bass, Pulse Bass, Wheel Wobble, Brass, Warm
