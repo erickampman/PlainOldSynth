@@ -659,6 +659,8 @@ struct GuiState {
     uint32_t width  = DISTRHO_UI_DEFAULT_WIDTH;
     uint32_t height = DISTRHO_UI_DEFAULT_HEIGHT;
     double appliedScale = 0.0;   // the scale the UIExporter's pixel size was last derived with
+    // Timer ticks left to keep repainting after a scale change (see pos_gui_on_timer).
+    int repaintTicksAfterScaleChange = 0;
     bool timerRegistered = false;
     clap_id timerId = 0;
 #ifdef __APPLE__
@@ -687,14 +689,20 @@ double liveScale(const GuiState* gui)
 
 // Size the UIExporter to gui->width x gui->height host units at the live scale. pugl re-reads the
 // screen's scale while doing this and re-sends the pixel size, so it also re-syncs DPF after a move
-// between screens even when the size in points did not change.
+// between screens even when the size in points did not change. No separate relayout is needed on a
+// scale change: PlainOldSynthUI::layout() scales from the pixel width (W / 1200), never from DPF's
+// scale factor, and pugl's own resize to the new pixel size already ran it.
 void applySize(GuiState* gui)
 {
     if (!gui->exporter) return;
     const double scale = liveScale(gui);
+    if (gui->appliedScale > 0.0 && scale != gui->appliedScale)
+        gui->repaintTicksAfterScaleChange = 30;   // ~0.5 s at ~60 fps; see pos_gui_on_timer
     gui->appliedScale = scale;
     gui->exporter->setWindowSizeFromHost(uint(std::lround(gui->width  * scale)),
                                          uint(std::lround(gui->height * scale)));
+    // Redraw now rather than at the next input event.
+    gui->exporter->repaint();
 }
 
 #ifdef __APPLE__
@@ -925,6 +933,13 @@ extern "C" void pos_gui_on_timer(const clap_plugin_t* plugin, clap_id)
     // The host window moved to a screen with a different backing scale (or the size was set before
     // it was in a window): re-derive the pixel size so drawing and mouse agree again.
     if (liveScale(gui) != gui->appliedScale) applySize(gui);
+    // macOS defers drawing for a view whose window is being moved to another display, so the repaint
+    // applySize() asked for during the move never reached the screen — the editor kept its old look
+    // until a click redrew it. Keep asking for a short while so one repaint lands after the move.
+    if (gui->repaintTicksAfterScaleChange > 0) {
+        --gui->repaintTicksAfterScaleChange;
+        gui->exporter->repaint();
+    }
     gui->exporter->plugin_idle();
 }
 
