@@ -45,6 +45,7 @@
 #include "GroupBox.hpp"
 #include "HeaderButton.hpp"
 #include "HelpButton.hpp"
+#include "uw/dgl/VersionText.hpp"   // uw-core: the version in the header
 #include "Knob.hpp"
 #include "Logo.hpp"
 #include "PopupMenu.hpp"
@@ -428,6 +429,12 @@ protected:
             fillColor(Color(150, 154, 162));
             fontSize(12 * s);
             text(fTitleX + 152 * s, 23 * s, "tri / saw / pulse", nullptr);
+            // The version (uw-core's cmake/UwVersion.cmake), after the subtitle and before the
+            // header's buttons: a dev build shows its commit.
+            const float versionLimit = static_cast<float>(fSaveButton->getAbsoluteX()) - 12 * s;
+            DGL_NAMESPACE::uwversion::drawAfter(*this, fTitleX + 152 * s, 23 * s, "tri / saw / pulse",
+                                                "v" POS_VERSION_DISPLAY, 11 * s, 10 * s, versionLimit,
+                                                Color(110, 114, 122));
         }
     }
 
