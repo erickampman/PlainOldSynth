@@ -263,7 +263,7 @@ PlainOldSynth tells CLAP hosts how many voices it is using, and that one key can
 
 **Pitch bend** is ±2 semitones unless a controller sets the range (RPN 0). Each note follows the bend of the channel it was played on. Bend is added after glide, so a bend is never smeared.
 
-**MPE** (the **MPE** switch in Global). Turn it on for an MPE controller sending MIDI 1.0: a Seaboard, LinnStrument, Osmose or Continuum, or a host that passes MPE through. It expects the usual **lower zone**: channel 1 is the master channel, and channels 2–16 carry one note each. With it on:
+**MPE** (the **MPE** switch in Global). Turn it on for an MPE controller sending MIDI 1.0: a Seaboard, LinnStrument, Osmose or Continuum, KeyboardEDO with its own MPE on, or a host that passes MPE through. It expects the usual **lower zone**: channel 1 is the master channel, and channels 2–16 carry one note each. With it on:
 - Each note's own bend is **±48 semitones**, as MPE expects.
 - The master channel's bend, pressure and CC 74 reach every note.
 - A note keeps its bend, pressure and timbre once you let go, through its release.
