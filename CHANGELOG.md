@@ -5,6 +5,8 @@ All notable changes to PlainOldSynth. Versions follow the git tags; the format i
 
 ## [Unreleased]
 
+## [0.9.4] - 2026-12-24
+
 ### Added
 
 - The editor's header shows the version; a build off a release's tag adds its commit.
