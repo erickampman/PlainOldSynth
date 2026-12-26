@@ -70,7 +70,7 @@ offered as MIT.
 NanoVG fills non-convex paths through the stencil buffer and assumes it starts at zero, but DPF clears
 only colour and depth. On Linux a stale stencil shows as speckles. Any widget that fills a non-convex
 shape (a filled waveform, a polygon) must set `glStencilMask(0xff)` and clear the stencil before
-drawing. `EnvelopeGraph::onNanoDisplay` (`src/UI/EnvelopeGraph.hpp`) does this. Convex fills (rectangles, rounded rectangles, circles) and strokes are
+drawing. `EnvelopeGraph::onNanoDisplay` (uw-ui's `EnvelopeGraph.hpp`) does this. Convex fills (rectangles, rounded rectangles, circles) and strokes are
 unaffected.
 
 ## Rules learned the hard way
@@ -90,7 +90,7 @@ unaffected.
 
 ## Platform-specific code
 
-- `src/UI/BackingScale_mac.mm` (Retina scale) and the AUv2 target are macOS-only.
+- uw-ui's `BackingScale_mac.mm` (Retina scale) and the AUv2 target are macOS-only.
 
 ## Layout
 
@@ -99,7 +99,7 @@ plugin/               DistrhoPluginInfo.h (identity + UI flags), PlainOldSynthPa
                       and the voice graph's module addresses)
 src/plugin.cpp        the CLAP plugin: host glue, the MIDI 2.0 path, and every parameter→engine write
 src/plugin_gui.h      the C seam between the DSP and the GUI shell
-src/UI/               PlainOldSynthUI.cpp (ten panels of Knob/Dropdown/GroupBox/EnvelopeGraph) + the widget kit
+src/UI/               PlainOldSynthUI.cpp (ten panels), built from uw-ui's widgets (external/uw-ui)
 src/Effects/          ModDelay.hpp: the post-voice-sum Flanger / Chorus / Delay
 src/Common/           vendored engine: UMP/MIDI, param tables, pitch conversion, portability shims
 src/Module/           vendored engine modules: TriSaw, Comparator, ADSR(+Helper), LFO, LPF, Level, Pow2CircBuff,
@@ -111,6 +111,7 @@ tools/gen_presets.py  bakes Presets/*.json into GeneratedPresets.h at build time
 test/                 pos_smoke_test.cpp (engine, headless), pos_clap_host_test.cpp (the real .clap)
 Resources/            logo PNG, embedded into the binary at build time
 dpf/                  DPF (ISC), submodule — GUI layer only
+external/uw-ui        the editor's shared widgets (submodule; its README has the knob settings)
 external/clap         CLAP headers, submodule
 external/clap-wrapper VST3/AUv2 wrappers, submodule (v0.16.0 + local AUv2 GUI patch)
 external/vst3sdk      VST3 SDK 3.8.0, submodule

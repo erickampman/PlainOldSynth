@@ -39,16 +39,18 @@
 
 #include "src/DistrhoUIInternal.hpp"   // DPF's UIExporter (DPF_ROOT_DIR/distrho is on the include path)
 
-#include "Dropdown.hpp"
+#include "uw/ui/BackingScale.hpp" // uw-ui: the shared widgets
+#include "uw/ui/Dropdown.hpp"
 #include "EmbeddedResources.hpp"       // build-time codegen: logo PNG and help page bytes
-#include "EnvelopeGraph.hpp"
-#include "GroupBox.hpp"
-#include "HeaderButton.hpp"
-#include "HelpButton.hpp"
+#include "uw/ui/EnvelopeGraph.hpp"
+#include "uw/ui/GroupBox.hpp"
+#include "uw/ui/HeaderButton.hpp"
+#include "uw/ui/HelpButton.hpp"
+#include "uw/dgl/HelpWindow.hpp"   // uw-core: the help page in its own window
 #include "uw/dgl/VersionText.hpp"   // uw-core: the version in the header
-#include "Knob.hpp"
-#include "Logo.hpp"
-#include "PopupMenu.hpp"
+#include "uw/ui/Knob.hpp"
+#include "uw/ui/Logo.hpp"
+#include "uw/ui/PopupMenu.hpp"
 #include "PresetFile.hpp"         // Save / Load: the patch as preset JSON
 
 #include "DistrhoPluginInfo.h"
@@ -69,6 +71,7 @@ using DGL_NAMESPACE::HelpButton;
 using DGL_NAMESPACE::Knob;
 using DGL_NAMESPACE::Logo;
 using DGL_NAMESPACE::PopupMenu;
+using DGL_NAMESPACE::uiTheme;
 
 // One accent per panel, so the eye can group the controls the way the signal flows.
 static inline Color accentFor(PanelId panel)
@@ -87,7 +90,7 @@ class PlainOldSynthUI : public UI,
                         public Knob::Callback,
                         public Dropdown::Callback,
                         public PopupMenu::Callback,
-                        public ParamEditCallback
+                        public DGL_NAMESPACE::ParamEditCallback
 {
 public:
     PlainOldSynthUI()
@@ -102,6 +105,9 @@ public:
 
         for (uint32_t i = 0; i < kParamCount; ++i)
             fValues[i] = fPlugin != nullptr ? float(pos_param_value(fPlugin, i)) : kParams[i].def;
+
+        uiTheme().panel       = Color(24, 32, 50);   // navy
+        uiTheme().panelBorder = Color(52, 64, 88);
 
         fLogo = std::make_unique<Logo>(this, EmbeddedResources::Unlikelyware_Final_ColorData,
                                        EmbeddedResources::Unlikelyware_Final_ColorDataSize);
@@ -151,6 +157,9 @@ public:
                 knob->setLabel(spec.name);
                 knob->setAccentColor(accentFor(spec.panel));
                 knob->configure(spec.min, spec.max, spec.logarithmic, spec.def);
+                // Pitch, the mods' levels and so on go either way from 0. So do the LFOs' rates, but 0
+                // there is only 1 Hz.
+                if (spec.min == -spec.max && spec.panel != kPanelLfo) knob->setOrigin(0.0f);
                 knob->setRealValue(fValues[i], false);
                 knob->setFormatter(i == kParamFxTime ? fxTimeFormatter() : formatterFor(i));
                 group->addControl(knob.get(), cell.row, cell.col, cell.span);
@@ -173,10 +182,11 @@ public:
         fPresetDropdown->setIndex(-1);
 
         // help.md shows the logo as "Unlikelyware.png".
-        fHelpButton = std::make_unique<HelpButton>(this, "PlainOldSynth Help",
-            EmbeddedResources::helpData, EmbeddedResources::helpDataSize,
-            std::vector<DGL_NAMESPACE::uwhelp::Image>{{"Unlikelyware.png", EmbeddedResources::Unlikelyware_Final_ColorData,
-                                                       EmbeddedResources::Unlikelyware_Final_ColorDataSize}});
+        fHelpButton = std::make_unique<HelpButton>(this, [this] {
+            fHelp.open(*this, "PlainOldSynth Help", EmbeddedResources::helpData, EmbeddedResources::helpDataSize,
+                       {{"Unlikelyware.png", EmbeddedResources::Unlikelyware_Final_ColorData,
+                         EmbeddedResources::Unlikelyware_Final_ColorDataSize}});
+        });
         fHelpButton->setLabel("Help");
 
         // Save / Load the patch as a preset file (PresetFile.hpp), through the system file dialog.
@@ -622,6 +632,7 @@ private:
     std::unique_ptr<Dropdown>  fDropdowns[kParamCount];
     std::unique_ptr<Dropdown>  fPresetDropdown;
     std::unique_ptr<HelpButton> fHelpButton;
+    DGL_NAMESPACE::uwhelp::HelpOpener fHelp;            // the help window, while the editor is open
     std::unique_ptr<HeaderButton> fSaveButton, fLoadButton;
     Browse                     fBrowsing = Browse::None;
     std::string                fPatchName;   // the saved / loaded patch, "" for none yet
@@ -675,19 +686,15 @@ struct GuiState {
 #endif
 };
 
-#ifdef __APPLE__
-extern "C" double pos_gui_backing_scale(uintptr_t nsView);   // BackingScale_mac.mm
-#endif
-
 // Host units → UIExporter pixels. On macOS this is the backing scale of the window the editor is in
 // RIGHT NOW, deliberately not UIExporter::getScaleFactor(): DPF caches that once, possibly from the
 // wrong screen, and never updates it, while pugl maps mouse positions with the live value — see
-// BackingScale_mac.mm. On X11, CLAP sizes are already physical pixels, so there is nothing to convert
+// uw-ui's BackingScale_mac.mm. On X11, CLAP sizes are already physical pixels, so there is nothing to convert
 // (matching DPF's own CLAP wrapper, which scales on macOS only).
 double liveScale(const GuiState* gui)
 {
 #ifdef __APPLE__
-    return pos_gui_backing_scale(gui->parentWindow);
+    return uw_ui_backing_scale(gui->parentWindow);
 #else
     (void)gui;
     return 1.0;

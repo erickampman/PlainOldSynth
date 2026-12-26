@@ -61,7 +61,7 @@ The window opens at 1200 × 750, and hosts that allow it can resize it. Everythi
 - **Hold Ctrl or Cmd** while dragging for ten times finer steps.
 - **Shift-click** or **double-click** returns a knob to its default.
 - **The scroll wheel** turns it too.
-- The value shows under the knob, with its unit.
+- The value shows under the knob, with its unit, and the ring round the knob fills up to it. On knobs that go either way from 0 (**Pulse Width**, **Pitch**, **Feedback** and the Mod sections' levels), a small mark at the top shows 0, and the ring fills from there.
 
 **Menus:** click one to open its list, then click a choice; the current one is highlighted. A click elsewhere, **Esc**, or switching away from the plugin closes it.
 

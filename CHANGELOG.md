@@ -5,6 +5,13 @@ All notable changes to PlainOldSynth. Versions follow the git tags; the format i
 
 ## [Unreleased]
 
+### Changed
+
+- The editor's knobs are flat: a solid cap with a pointer, and a ring in the panel's colour that
+  shows the value. On Pulse Width, Pitch, Feedback and the Mod sections' levels the ring fills from
+  0, which has a small mark at the top.
+- The envelope curves are thicker and smoother.
+
 ## [0.9.5] - 2026-12-24
 
 ### Fixed

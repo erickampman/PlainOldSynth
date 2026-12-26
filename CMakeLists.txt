@@ -153,6 +153,11 @@ message(STATUS "${PROJECT_NAME} version (shown): ${POS_VERSION_DISPLAY}")
 # Only the editor's file gets it, so a commit (which configures again) rebuilds that file alone.
 set_property(SOURCE src/UI/PlainOldSynthUI.cpp APPEND PROPERTY COMPILE_DEFINITIONS POS_VERSION_DISPLAY="${POS_VERSION_DISPLAY}")
 target_include_directories(pos_core PRIVATE "${PLAINOLDSYNTH_UW_CORE_DIR}/src")
+# uw-ui (git submodule): the editor's widgets, header-only. PLAINOLDSYNTH_UW_UI_DIR points at another clone.
+# Its README has the knobs' settings (UW_UI_KNOBS and so on); this uses the defaults.
+set(PLAINOLDSYNTH_UW_UI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/uw-ui" CACHE PATH "uw-ui source")
+add_subdirectory("${PLAINOLDSYNTH_UW_UI_DIR}" "${CMAKE_BINARY_DIR}/uw-ui" EXCLUDE_FROM_ALL)
+target_link_libraries(pos_core PRIVATE uw::ui)
 
 target_include_directories(pos_core PUBLIC
     src                               # plugin_gui.h (the DSP <-> GUI seam)
@@ -169,10 +174,6 @@ target_compile_definitions(pos_core PUBLIC
 target_link_libraries(pos_core PUBLIC pos_framework dgl-opengl)
 add_dependencies(pos_core generate_presets generate_resources)
 dpf__add_plugin_specific_ui_sources(pos_core FALSE)   # macOS: DistrhoUI_macOS.mm
-if(APPLE)
-    # The live Retina scale of the host window (see the file's header comment).
-    target_sources(pos_core PRIVATE src/UI/BackingScale_mac.mm)
-endif()
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
     target_compile_options(pos_core PRIVATE -Wall -Wextra -Wno-unknown-pragmas -Wno-unused-parameter)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
