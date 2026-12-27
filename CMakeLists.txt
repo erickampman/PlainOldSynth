@@ -355,6 +355,9 @@ endif()
 add_executable(pos-smoke-test test/pos_smoke_test.cpp)
 target_link_libraries(pos-smoke-test PRIVATE pos_framework)
 target_include_directories(pos-smoke-test PRIVATE plugin)
+# The low-pass filter's 20 Hz cutoff floor: poles, and closing the cutoff fast through the voice.
+add_executable(pos-lpf-test test/pos_lpf_test.cpp)
+target_link_libraries(pos-lpf-test PRIVATE pos_framework)
 # The UI's Save / Load file format, without the UI.
 add_executable(pos-presetfile-test test/pos_presetfile_test.cpp)
 target_include_directories(pos-presetfile-test PRIVATE plugin src/UI src/Common)
@@ -384,3 +387,5 @@ set_tests_properties(pos-presetfile PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS
 add_test(NAME pos-clap COMMAND pos-clap-host-test "${POS_CLAP_UNDER_TEST}")
 set_tests_properties(pos-clap PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS")
 set_tests_properties(pos-smoke PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS")
+add_test(NAME pos-lpf COMMAND pos-lpf-test)
+set_tests_properties(pos-lpf PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS")
