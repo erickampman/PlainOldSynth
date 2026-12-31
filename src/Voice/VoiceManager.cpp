@@ -21,6 +21,7 @@ VoiceManager::VoiceManager(double sampleRate, uint32_t blockSize)
 
 void VoiceManager::initialize(double sampleRate) {
 //    LOG_VM("VoiceManager::initialize entrypoint");
+    fadeOut.setSampleRate(sampleRate);
     referenceVoice = std::make_unique<Voice>(sampleRate);
 	voices.reserve(MaxVoices);
 	for (size_t i = 0; i < MaxVoices; ++i) {
@@ -60,6 +61,8 @@ void VoiceManager::reset() {
     pedalSustainedVoiceIDs.clear();
     allNotesOff();
     for (auto& voice : voices) {
+        fadeOutVoice(*voice);
+        voice->voiceStateManager.silence();   // also drops a note still waiting for a stolen voice
         voice->reset();
     }
     sharedStateRegistry.reset();   // soft reset: clears state, keeps objects alive
@@ -337,6 +340,7 @@ void VoiceManager::noteOn(const pm::UmpMessage& msg) {
     }
 	if (!voice) {
 		voice = stealVoice(msg); // implement envelope-aware stealing
+		if (!voice) voice = longestWaitingVoice();   // every voice is being stolen: the newest note wins
 		if (!voice) return;   // out of voices
         stolen = true;
 	}
@@ -469,21 +473,34 @@ void VoiceManager::allNotesOffOnChannel(uint8_t group, uint8_t channel) {
     }
 }
 
+// The voice is about to be silenced mid-wave: its last output slides to zero instead of jumping there.
+void VoiceManager::fadeOutVoice(Voice& voice) {
+    fadeOut.start(voice.lastLeft, voice.lastRight);
+    voice.lastLeft = voice.lastRight = 0.0f;
+}
+
+// Clears what a voice's last note left behind in the modules that make or hold sound, and nothing else:
+// a full Voice::reset() would also clear the glide and the voice's per-channel controller memory.
+void VoiceManager::resetSoundModules(Voice& voice) {
+    using namespace plainoldsynth;
+    static constexpr AUParameterAddress kSoundModules[] = {
+        posAdsr1, posAdsr2, posTriSaw1, posTriSaw2, posComparator1, posComparator2, posLpf1, posFinal1 };
+    for (const AUParameterAddress address : kSoundModules)
+        if (Module* module = voice.getModule(address)) module->reset();
+}
+
 // CC 120. Silences the channel's voices at once, release tails included: the voice goes Inactive
-// (an Inactive voice outputs nothing) and its envelopes, oscillators and comparators are reset so the
-// next note starts clean. A full Voice::reset() would also clear the per-channel bend, pressure and CC
+// (an Inactive voice outputs nothing) and its envelopes, oscillators, comparators, filter and output
+// stage are reset so the next note starts clean. A full Voice::reset() would also clear the per-channel bend, pressure and CC
 // memory, which belongs to every channel, not just this one. The global effect's tail (delay/chorus)
 // is shared by all channels and keeps going.
 void VoiceManager::allSoundOffOnChannel(uint8_t group, uint8_t channel) {
-    using namespace plainoldsynth;
-    static constexpr AUParameterAddress kSoundModules[] = {
-        posAdsr1, posAdsr2, posTriSaw1, posTriSaw2, posComparator1, posComparator2 };
     for (auto& voice : voices) {
         if (!voice->voiceStateManager.holdsNoteOnChannel(group, channel)) continue;
         dropPedalSustain(*voice);
+        fadeOutVoice(*voice);
         voice->voiceStateManager.silence();
-        for (const AUParameterAddress address : kSoundModules)
-            if (Module* module = voice->getModule(address)) module->reset();
+        resetSoundModules(*voice);
     }
 }
 
@@ -552,14 +569,44 @@ void VoiceManager::process(uint32_t frameCount, float *left, float *right)
     // Apply any pending connection changes before processing voices.
     drainCommandQueue();
 
+    // necessary?
+    std::fill_n(left, frameCount, 0.f);
+    std::fill_n(right, frameCount, 0.f);
+
+    // Split where a stolen voice's fade ends, so the note waiting for it starts on the very next
+    // sample whatever the block size; and where a note let go while it waited is due its release.
+    for (uint32_t done = 0; done < frameCount; ) {
+        uint32_t frames = frameCount - done;
+        for (auto& voice : voices) frames = std::min(frames, voice->voiceStateManager.framesToNextChange());
+        processVoices(frames, left + done, right + done);
+        done += frames;
+        for (auto& voice : voices)
+            while (voice->voiceStateManager.framesToNextChange() == 0) advanceSteal(*voice);
+    }
+    fadeOut.process(frameCount, left, right);
+}
+
+void VoiceManager::advanceSteal(Voice& voice) {
+    VoiceStateManager& state = voice.voiceStateManager;
+    if (voice.voiceState() == VoiceState::Stealing) {
+        // The old note has faded to nothing: end it, clear what it left behind (an envelope's level,
+        // a filter's or an object's ringing), and start the new one as on an unused voice.
+        const VoiceStateManager::StealEnd steal = state.takeWaitingNote();
+        if (auto noteOff = steal.oldNote ? pm::makeNoteOffMsgFromOnMsg(*steal.oldNote) : std::nullopt)
+            voice.handleMIDIMessage(*noteOff);
+        resetSoundModules(voice);
+        if (steal.newNote) voice.handleMIDIMessage(*steal.newNote);
+    } else if (const auto noteOff = state.takeDueRelease()) {
+        voice.handleMIDIMessage(*noteOff);
+    }
+}
+
+void VoiceManager::processVoices(uint32_t frameCount, float *left, float *right)
+{
     // Advance any cross-voice per-chunk shared state exactly once, before the voices read it (all
     // MIDI events for this block were already applied upstream, so activeCount() here reflects this
     // chunk's note-ons). The shared LFO uses this to advance its one shared phase / reset on idle.
     sharedStateRegistry.beginBlock(activeCount(), frameCount);
-
-    // necessary?
-    std::fill_n(left, frameCount, 0.f);
-    std::fill_n(right, frameCount, 0.f);
 
     
     for (size_t i = 0; i < voices.size(); ++i) {
@@ -576,6 +623,8 @@ void VoiceManager::process(uint32_t frameCount, float *left, float *right)
 
         if (active) {
             v->process(frameCount, left, right);
+        } else {
+            v->lastLeft = v->lastRight = 0.0f;
         }
 	}
 }
@@ -660,6 +709,15 @@ Voice* VoiceManager::stealVoice(const pm::UmpMessage& msg) {
     return stolen;
 }
 
+
+// Of the voices whose next note is still waiting for the old one to fade, the one stolen first.
+Voice* VoiceManager::longestWaitingVoice() {
+    Voice* longest = nullptr;
+    for (auto& voice : voices)
+        if (voice->voiceState() == VoiceState::Stealing && (!longest || voice->lastUsed < longest->lastUsed))
+            longest = voice.get();
+    return longest;
+}
 
 Voice* VoiceManager::oldestVoice() {
     Voice* oldestVoice = nullptr;
@@ -891,6 +949,7 @@ void VoiceManager::clearInput(AUParameterAddress address)
 void VoiceManager::updateSampleRate(double newSampleRate) {
     moduleFactory->updateSampleRate(newSampleRate); // if needed
 
+    fadeOut.setSampleRate(newSampleRate);
     referenceVoice->updateSampleRate(newSampleRate);
     for (auto& voice : voices) {
         voice->updateSampleRate(newSampleRate);

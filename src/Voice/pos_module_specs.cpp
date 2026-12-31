@@ -106,12 +106,12 @@ const std::vector<ModuleInitSpec>& getModuleInitSpecs() {
         // 24 dB/oct Butterworth low-pass.
         {MODULE_PARAM_ADDRESS(ModuleParamKindButterworthLowPassFilter, ModuleInstance1, 0),
          &lpfConstantsGroup, InitLPFilterModule, DeinitLPFilterModule, ProcessLPFilterModule,
-         nullptr, nullptr, nullptr, SampleRateLPFilterModule, 1},
+         nullptr, nullptr, ResetLPFilterModule, SampleRateLPFilterModule, 1},
 
         // Output stage: DC block, M/S spread, level, clip.
         {MODULE_PARAM_ADDRESS(ModuleParamKindFinalOutput, ModuleInstance1, 0),
          &finalConstantsGroup, InitFinalModule, DeinitFinalModule, ProcessFinalModule,
-         MIDIFinalModule, nullptr, nullptr, SampleRateFinalModule, 1},
+         MIDIFinalModule, nullptr, ResetFinalModule, SampleRateFinalModule, 1},
 
         // Modulation sections: one CVMixer per section (3). Each has two patchable CV inputs with
         // per-input levels and an Add/Multiply mode, and its output is routed to a selectable

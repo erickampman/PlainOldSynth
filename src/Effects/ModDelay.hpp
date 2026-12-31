@@ -194,11 +194,12 @@ public:
             mToneL += (mBufL->retrieveInterpolate(dL) - mToneL) * toneA;
             mToneR += (mBufR->retrieveInterpolate(dR) - mToneR) * toneA;
 
-            const float inL = left[i], inR = right[i];
+            // A NaN or infinity must not enter the line: with feedback it would go round for good.
+            const float inL = finiteOr0(left[i]), inR = finiteOr0(right[i]);
             // Ping-pong blend: at pp = 1 the mono sum enters only the left line and each line's
             // feedback goes to the other, so echoes alternate L, R, L... at the set time.
             const float mono  = 0.5f * (inL + inR);
-            const float sendL = inL + (mono - inL) * pp;
+            const float sendL = finiteOr0(inL + (mono - inL) * pp);   // `mono` can overflow
             const float sendR = inR * (1.0f - pp);
             const float fbL   = mToneL + (mToneR - mToneL) * pp;
             const float fbR   = mToneR + (mToneL - mToneR) * pp;
@@ -213,6 +214,8 @@ public:
     }
 
 private:
+    static float finiteOr0(float x) { return std::isfinite(x) ? x : 0.0f; }
+
     // Mix 0.5 is BOTH signals at unity (the classic chorus/flanger balance, and full comb depth);
     // either side of centre fades the other one out.
     float dryGain() const { return std::min(1.0f, 2.0f * (1.0f - mMix)); }

@@ -37,6 +37,7 @@
 #include <clapwrapper/vst3.h>       // CLAP_PLUGIN_AS_VST3: VST3 note expressions via clap-wrapper
 
 #include "Effects/ModDelay.hpp"
+#include "FadeOut.hpp"
 #include "GeneratedPresets.h"          // build-time codegen from Presets/*.json
 #include "PlainOldSynthParams.h"
 #include "VoiceManager.hpp"
@@ -113,6 +114,8 @@ struct Plugin {
     double             sampleRate = DEFAULT_SAMPLE_RATE;
     std::unique_ptr<VoiceManager> voiceManager;
     ModDelay           fx;                     // post voice sum; see src/Effects/ModDelay.hpp
+    FadeOut            resetFade;              // smooths the cut at plug_reset(), after the effect
+    float              lastLeft = 0.0f, lastRight = 0.0f;   // the last sample sent out
 
     std::atomic<double> paramValues[kParamCount];
     std::atomic<bool>   paramDirtyForGui[kParamCount];   // host changed it → tell the open editor
@@ -778,6 +781,8 @@ bool plug_activate(const clap_plugin_t* plugin, double sampleRate, uint32_t, uin
     p->sampleRate = sampleRate > 0.0 ? sampleRate : DEFAULT_SAMPLE_RATE;
     p->voiceManager = std::make_unique<VoiceManager>(p->sampleRate, MODULE_BUFF_SIZE);
     p->fx.setSampleRate(p->sampleRate);
+    p->resetFade.setSampleRate(p->sampleRate);
+    p->lastLeft = p->lastRight = 0.0f;
 
     // VoiceManager's own params are not zero-initialised — set the ones we never expose.
     setVoiceManager(p, midiParam(MIDIParamItemChannelFilterValue), 0.0f);
@@ -807,8 +812,15 @@ void plug_stop_processing(const clap_plugin_t*) {}
 
 void plug_reset(const clap_plugin_t* plugin) {
     Plugin* p = self(plugin);
-    if (p->voiceManager) p->voiceManager->reset();
+    if (p->voiceManager) {
+        p->voiceManager->reset();
+        p->voiceManager->clearFadeOut();   // in the emptied delay line it would echo
+    }
     p->fx.reset();
+    // The whole output stops, the effect's tail too, so it is what fades. (It already includes any
+    // fade still running.)
+    p->resetFade.clear();
+    p->resetFade.start(p->lastLeft, p->lastRight);
 }
 
 void plug_on_main_thread(const clap_plugin_t* plugin) {
@@ -905,6 +917,11 @@ clap_process_status plug_process(const clap_plugin_t* plugin, const clap_process
     // The effect runs once over the whole summed block, after every voice has rendered into it.
     // Sync Delay follows the host tempo (120 BPM when the host reports none).
     p->fx.process(left, right, frames, bpm);
+    p->resetFade.process(frames, left, right);
+    if (frames > 0) {
+        p->lastLeft  = left[frames - 1];
+        p->lastRight = right[frames - 1];
+    }
 
     emitHostChanges(p, process->out_events);
     flushNoteEnds(p, process->out_events);   // after the time-0 param events: output stays in time order

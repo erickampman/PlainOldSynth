@@ -32,6 +32,7 @@
 #include <utility>
 #include <vector>
 
+#include "Effects/ModDelay.hpp"    // kFxDelay
 #include "PlainOldSynthParams.h"   // parameter ids/enums; header-only, nothing is linked from it
 
 using namespace plainoldsynth;
@@ -1017,6 +1018,43 @@ int main(int argc, char** argv) {
         std::printf("        fast LFO on the cutoff: %d of 36 settings ran away, %d silent\n", runaway, silent);
         check(runaway == 0, "a fast LFO on the cutoff stays finite");
         check(silent == 0, "a fast LFO on the cutoff still makes sound");
+    }
+
+    // --- a reset with the Delay ringing: the output fades out, and nothing echoes afterwards --------
+    {
+        float level = 0.0f, usual = 0.0f, jump = 0.0f, after = 0.0f;
+        for (uint32_t moment = 0; moment < 16; ++moment) {
+            Instance instance;
+            if (!instance.create(lib)) { check(false, "create for the reset check"); break; }
+            installTestPatch(instance.plugin);
+            const uint32_t indices[] = { kParamFxMode, kParamFxTime, kParamFxFeedback, kParamFxMix };
+            const double values[] = { double(kFxDelay), 0.3, 0.7, 0.5 };
+            sendParams(instance.plugin, indices, values, 4);
+            clap_event_midi_t note = makeMidi1(0x90, 48, 100);
+            const clap_event_header_t* events[] = { &note.header };
+            const std::vector<float> before = render(instance.plugin, 4096, events, 1);
+            std::vector<float> more = render(instance.plugin, 4096, nullptr, 0);
+            more = render(instance.plugin, 4000 + 13 * moment, nullptr, 0);
+            float last = more.back();
+            for (size_t i = 1; i < more.size(); ++i) {
+                level = std::max(level, std::fabs(more[i]));
+                usual = std::max(usual, std::fabs(more[i] - more[i - 1]));
+            }
+            instance.plugin->reset(instance.plugin);
+            for (int block = 0; block < 12; ++block) {   // a second: several echoes long
+                const std::vector<float> out = render(instance.plugin, 4096, nullptr, 0);
+                for (size_t i = 0; i < out.size(); ++i) {
+                    jump = std::max(jump, std::fabs(out[i] - last));
+                    last = out[i];
+                    if (block > 0 || i > 300) after = std::max(after, std::fabs(out[i]));
+                }
+            }
+            instance.destroy();
+        }
+        std::printf("        reset: level %.3f, usual step %.5f, largest after it %.5f, left after the fade %g\n",
+                    level, usual, jump, after);
+        check(level > 0.01f && jump < 1.1f * usual + 0.007f * level, "a reset doesn't click");
+        check(after < 1e-3f * level, "a reset leaves no echo");
     }
 
     lib.entry->deinit();

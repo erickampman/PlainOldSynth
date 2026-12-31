@@ -358,6 +358,21 @@ target_include_directories(pos-smoke-test PRIVATE plugin)
 # The low-pass filter's 20 Hz cutoff floor: poles, and closing the cutoff fast through the voice.
 add_executable(pos-lpf-test test/pos_lpf_test.cpp)
 target_link_libraries(pos-lpf-test PRIVATE pos_framework)
+# The output stage clears NaN and infinity (STABILITY.md).
+add_executable(pos-final-test test/pos_final_test.cpp)
+target_link_libraries(pos-final-test PRIVATE pos_framework)
+
+# Cutting the sound off (All Sound Off, a reset) fades instead of clicking.
+add_executable(pos-cut-test test/pos_cut_test.cpp)
+target_link_libraries(pos-cut-test PRIVATE pos_framework)
+
+# A note that takes a sounding note's voice: on time, clean, never lost and never stuck.
+add_executable(pos-steal-test test/pos_steal_test.cpp)
+target_link_libraries(pos-steal-test PRIVATE pos_framework)
+# The effect's delay line never keeps a NaN or infinity (STABILITY.md).
+add_executable(pos-fx-test test/pos_fx_test.cpp)
+target_include_directories(pos-fx-test PRIVATE src)
+target_link_libraries(pos-fx-test PRIVATE pos_framework)
 # The UI's Save / Load file format, without the UI.
 add_executable(pos-presetfile-test test/pos_presetfile_test.cpp)
 target_include_directories(pos-presetfile-test PRIVATE plugin src/UI src/Common)
@@ -371,6 +386,7 @@ target_link_libraries(pos-clap-host-test PRIVATE pos_framework ${CMAKE_DL_LIBS})
 target_include_directories(pos-clap-host-test PRIVATE
     external/clap/include
     src/Common                          # PlainOldSynthParams.h pulls in the engine's param headers
+    src                                 # Effects/ModDelay.hpp: the effect modes
     plugin)                             # ...and the parameter ids the test installs
 if(APPLE)
     set(POS_CLAP_UNDER_TEST "$<TARGET_BUNDLE_DIR:PlainOldSynth>")
@@ -389,3 +405,12 @@ set_tests_properties(pos-clap PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS")
 set_tests_properties(pos-smoke PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS")
 add_test(NAME pos-lpf COMMAND pos-lpf-test)
 set_tests_properties(pos-lpf PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS")
+add_test(NAME pos-final COMMAND pos-final-test)
+set_tests_properties(pos-final PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS")
+
+add_test(NAME pos-cut COMMAND pos-cut-test)
+set_tests_properties(pos-cut PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS")
+add_test(NAME pos-steal COMMAND pos-steal-test)
+set_tests_properties(pos-steal PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS")
+add_test(NAME pos-fx COMMAND pos-fx-test)
+set_tests_properties(pos-fx PROPERTIES PASS_REGULAR_EXPRESSION "ALL PASS")
