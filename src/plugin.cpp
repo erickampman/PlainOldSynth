@@ -843,6 +843,15 @@ void plug_on_main_thread(const clap_plugin_t* plugin) {
     }
 }
 
+// Output trim, -3.1 dB: brings the synths to about the same loudness, -18 dBFS RMS over the
+// loudest 400 ms of the default patch's middle C at velocity 100 (it measured -14.9).
+// After Master, so presets and saved projects move with it.
+static constexpr float kOutputTrim = 0.6998f;
+
+static void applyOutputTrim(float* left, float* right, uint32_t frames) {
+    for (uint32_t i = 0; i < frames; ++i) { left[i] *= kOutputTrim; right[i] *= kOutputTrim; }
+}
+
 clap_process_status plug_process(const clap_plugin_t* plugin, const clap_process_t* process) {
     Plugin* p = self(plugin);
 
@@ -917,6 +926,7 @@ clap_process_status plug_process(const clap_plugin_t* plugin, const clap_process
     // The effect runs once over the whole summed block, after every voice has rendered into it.
     // Sync Delay follows the host tempo (120 BPM when the host reports none).
     p->fx.process(left, right, frames, bpm);
+    applyOutputTrim(left, right, frames);
     p->resetFade.process(frames, left, right);
     if (frames > 0) {
         p->lastLeft  = left[frames - 1];

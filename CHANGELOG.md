@@ -11,6 +11,23 @@ All notable changes to PlainOldSynth. Versions follow the git tags; the format i
   shows the value. On Pulse Width, Pitch, Feedback and the Mod sections' levels the ring fills from
   0, which has a small mark at the top.
 - The envelope curves are thicker and smoother.
+- The output is 3.1 dB quieter, so the synths play at about the same level: about -18 dBFS RMS for
+  the default patch's middle C at velocity 100. Presets and saved projects come out 3.1 dB quieter
+  too.
+
+### Fixed
+
+- The low-pass filter no longer makes a loud burst when its cutoff closes quickly, and a fast, deep
+  cutoff sweep can no longer break it. It sounds the same at a fixed cutoff. The cutoff now stays at
+  20 Hz or above; the knob's range is unchanged.
+- A note that takes over a sounding voice now starts on time, whatever the buffer size, after a 5 ms
+  fade of the old note, and nothing of the old note carries into it. A release that arrives during
+  that fade is no longer lost. When every voice is already being taken over, the newest note wins.
+- All Sound Off and a host reset fade the sound out instead of clicking. A reset fades the effect's
+  tail with the rest and leaves no echo.
+- A numerical fault (a NaN) in the low-pass or the output stage now gives silence for a moment, and
+  the sound starts again; none reaches the effect's delay. It used to silence the synth until it was
+  reloaded.
 
 ## [0.9.5] - 2026-12-24
 
