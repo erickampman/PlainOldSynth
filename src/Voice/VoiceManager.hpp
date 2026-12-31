@@ -121,7 +121,7 @@ private:
     PitchConverter pitchConverter;
     ModuleSharedStateRegistry sharedStateRegistry;   // per-placed-module cross-voice state
 
-    float params[MODULE_MAX_PARAMS];    // MIDI and global?
+    float params[MODULE_MAX_PARAMS] = {};    // MIDI and global? Zeroed: a param nobody sets reads 0, not garbage
 
     TransportInfo mTransport;   // host tempo/beat/play, shared by-pointer with all modules
     void wireHostTransport();           // point every module's hostTransport at mTransport (call once, post-init)

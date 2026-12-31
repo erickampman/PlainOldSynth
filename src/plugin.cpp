@@ -784,7 +784,7 @@ bool plug_activate(const clap_plugin_t* plugin, double sampleRate, uint32_t, uin
     p->resetFade.setSampleRate(p->sampleRate);
     p->lastLeft = p->lastRight = 0.0f;
 
-    // VoiceManager's own params are not zero-initialised — set the ones we never expose.
+    // VoiceManager's own params start at zero; set the ones we never expose to what we mean.
     setVoiceManager(p, midiParam(MIDIParamItemChannelFilterValue), 0.0f);
     setVoiceManager(p, midiParam(MIDIParamItemGroupFilterValue),   0.0f);
     setVoiceManager(p, midiParam(MIDIParamItemVoiceStealAlgorithm), float(VoiceStealAlgorithmOldest));
