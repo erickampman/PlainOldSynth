@@ -179,6 +179,11 @@ One note builds this graph (one copy per voice; wired by `VoiceManager::buildDef
   lfo1 ──► triSaw1/2.modPitch (vibrato)     lfo2 ──► comparator1/2.threshCV (PWM)
 ```
 
+**Output.** The voices are summed and the effect runs over the sum, then a fixed output trim of
+−3.1 dB (`kOutputTrim` in `src/plugin.cpp`), after Master, brings PlainOldSynth to the level the
+synths share: about −18 dBFS RMS over the loudest 400 ms of the default patch's middle C at velocity
+100. Presets and saved projects move with it.
+
 - **Oscillator.** "One Tri/Saw/Pulse oscillator with detune" is two `TriSawOsc` instances — left
   and right — hard-panned by `pan1`/`pan2`. The single **Detune** control is written to both with
   opposite sign (right `+N` cents, left `−N` cents), so it shows up as stereo width instead of as a
