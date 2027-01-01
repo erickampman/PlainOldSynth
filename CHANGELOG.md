@@ -11,8 +11,8 @@ All notable changes to PlainOldSynth. Versions follow the git tags; the format i
   shows the value. On Pulse Width, Pitch, Feedback and the Mod sections' levels the ring fills from
   0, which has a small mark at the top.
 - The envelope curves are thicker and smoother.
-- The output is 3.1 dB quieter, so the synths play at about the same level: about −18 dBFS RMS for
-  the default patch's middle C at velocity 100. Presets and saved projects come out 3.1 dB quieter
+- The output is 5.1 dB quieter, so the synths play at about the same level: about −20 dBFS RMS for
+  the default patch's middle C at velocity 100. Presets and saved projects come out 5.1 dB quieter
   too.
 
 ### Fixed
